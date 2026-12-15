@@ -34,26 +34,35 @@ class SanityCheckJob : JobService() {
 
         val needsUpdate = (nextAlarmTriggerTime != lastPublishedTriggerTime) || !lastPublishWasSuccessful
 
-        if (needsUpdate) {
-            Log.d(
-                LOG_TAG,
-                "Sanity check found discrepancy or previous failure. Performing update."
-            )
-            job?.cancel()
-            job = CoroutineScope(Dispatchers.IO).launch {
+        job?.cancel()
+        job = CoroutineScope(Dispatchers.IO).launch {
+            if (needsUpdate) {
+                Log.d(
+                    LOG_TAG,
+                    "Sanity check found discrepancy or previous failure. Performing update."
+                )
+                WakeupLog.log(
+                    this@SanityCheckJob,
+                    WakeupLog.SOURCE_SANITY_JOB,
+                    "Alarm changed or last publish failed, updating"
+                )
                 AlarmUpdater.performUpdate(this@SanityCheckJob)
-                jobFinished(params, false)
+            } else {
+                Log.d(LOG_TAG, "Sanity check passed.")
+                WakeupLog.log(this@SanityCheckJob, WakeupLog.SOURCE_SANITY_JOB, "Up to date")
             }
-            return true
-        } else {
-            Log.d(LOG_TAG, "Sanity check passed.")
             jobFinished(params, false)
-            return false
         }
+        return true
     }
 
     override fun onStopJob(params: JobParameters?): Boolean {
         job?.cancel()
+        WakeupLog.logAsync(
+            this,
+            WakeupLog.SOURCE_SANITY_JOB,
+            WakeupLog.stoppedBySystemDetail(params)
+        )
         return false
     }
 

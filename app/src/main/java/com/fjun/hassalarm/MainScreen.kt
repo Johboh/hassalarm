@@ -89,6 +89,12 @@ fun MainScreen(viewModel: MainViewModel = viewModel(), onMenuClick: (Int) -> Uni
                             Text(text = stringResource(id = R.string.action_history))
                         }
                         DropdownMenuItem(onClick = {
+                            onMenuClick(R.id.action_wakeup_log)
+                            showMenu = false
+                        }) {
+                            Text(text = stringResource(id = R.string.action_wakeup_log))
+                        }
+                        DropdownMenuItem(onClick = {
                             onMenuClick(R.id.action_banlist)
                             showMenu = false
                         }) {

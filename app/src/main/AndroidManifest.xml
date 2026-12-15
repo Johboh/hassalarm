@@ -78,6 +78,9 @@
             android:name=".HistoryActivity"
             android:theme="@style/AppTheme.NoActionBar" />
         <activity
+            android:name=".WakeupLogActivity"
+            android:theme="@style/AppTheme.NoActionBar" />
+        <activity
             android:name=".TestConnectionActivity"
             android:theme="@style/AppTheme.NoActionBar" />
     </application>

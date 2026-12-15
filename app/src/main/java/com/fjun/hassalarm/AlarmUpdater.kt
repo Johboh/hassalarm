@@ -230,6 +230,7 @@ object AlarmUpdater {
 
         if (!force && triggerTimestamp == lastPublishedTriggerTime && lastPublishWasSuccessful) {
             Log.d(LOG_TAG, "Trigger timestamp $triggerTimestamp already published successfully. Bail.")
+            WakeupLog.log(context, WakeupLog.SOURCE_UPDATER, "Already published, nothing sent")
             cancelRetryAlarm(context)
             NetworkMonitor.stopMonitoring(context)
             return true

@@ -1,6 +1,7 @@
 package com.fjun.hassalarm.history
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -8,12 +9,14 @@ import androidx.room.RoomDatabase
 private const val PUBLISH_HISTORY_DB_NAME = "PUBLISH-HISTORY-DB"
 
 @Database(
-    entities = [Publish::class],
-    version = 4,
+    entities = [Publish::class, WakeupEvent::class],
+    version = 5,
     exportSchema = true,
+    autoMigrations = [AutoMigration(from = 4, to = 5)],
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun publishDao(): PublishDao
+    abstract fun wakeupEventDao(): WakeupEventDao
 
     companion object {
         // Singleton prevents multiple instances of database opening at the

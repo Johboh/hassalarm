@@ -45,8 +45,14 @@ class NextAlarmBroadcastReceiver : BroadcastReceiver() {
 
         // Use goAsync to immediately execute the update in the background with an active wakelock
         val pendingResult = goAsync()
+        val source = when {
+            isNextAlarmIntent -> WakeupLog.SOURCE_ALARM_CHANGED
+            isBootIntent -> WakeupLog.SOURCE_BOOT
+            else -> WakeupLog.SOURCE_RETRY
+        }
         CoroutineScope(Dispatchers.IO).launch {
             try {
+                WakeupLog.log(context, source)
                 AlarmUpdater.performUpdate(context)
             } catch (t: Throwable) {
                 Log.e(LOG_TAG, "Failed during background update execution: ${t.message}", t)

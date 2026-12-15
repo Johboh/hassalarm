@@ -3,4 +3,5 @@
     <id name="action_about" />
     <id name="action_history" />
     <id name="action_banlist" />
+    <id name="action_wakeup_log" />
 </resources>

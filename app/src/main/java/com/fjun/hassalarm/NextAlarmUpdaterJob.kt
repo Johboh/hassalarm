@@ -30,6 +30,7 @@ class NextAlarmUpdaterJob : JobService() {
         Log.d(LOG_TAG, "NextAlarmUpdaterJob started.")
         job?.cancel()
         job = CoroutineScope(Dispatchers.IO).launch {
+            WakeupLog.log(this@NextAlarmUpdaterJob, WakeupLog.SOURCE_UPDATE_JOB)
             val successful = AlarmUpdater.performUpdate(this@NextAlarmUpdaterJob)
             jobFinished(jobParameters, !successful)
         }
@@ -39,6 +40,11 @@ class NextAlarmUpdaterJob : JobService() {
     override fun onStopJob(jobParameters: JobParameters): Boolean {
         Log.d(LOG_TAG, "NextAlarmUpdaterJob stopped.")
         job?.cancel()
+        WakeupLog.logAsync(
+            this,
+            WakeupLog.SOURCE_UPDATE_JOB,
+            WakeupLog.stoppedBySystemDetail(jobParameters)
+        )
         return true
     }
 

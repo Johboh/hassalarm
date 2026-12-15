@@ -64,6 +64,10 @@
     <string name="history_error_dialog_button_ok">OK</string>
     <string name="history_clear">Clear history</string>
     <string name="history_cleared">History cleared</string>
+    <string name="action_wakeup_log">Wake-up log</string>
+    <string name="wakeup_log_info">Every time Android let the app run in the background: alarm changes, the safety check job (about every 15 minutes, less often when the phone is idle), retries and network changes. Kept for 7 days. A long gap means Android did not let the app run at all.</string>
+    <string name="wakeup_log_clear">Clear log</string>
+    <string name="wakeup_log_cleared">Log cleared</string>
     <string name="resticted_battery_body">Android may block network access during the night (Doze mode). In App settings, set Battery usage to \"Unrestricted\" to allow reliable updates.</string>
     <string name="resticted_battery_title">Battery optimization active</string>
     <string name="resticted_battery_button">Open settings</string>

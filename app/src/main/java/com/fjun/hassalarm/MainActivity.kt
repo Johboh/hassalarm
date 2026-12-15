@@ -21,6 +21,7 @@ class MainActivity : AppCompatActivity() {
                     when (it) {
                         R.id.action_about -> startActivity(AboutActivity.createIntent(this))
                         R.id.action_history -> startActivity(createIntent(this))
+                        R.id.action_wakeup_log -> startActivity(WakeupLogActivity.createIntent(this))
                         R.id.action_banlist -> startActivity(BanActivity.createIntent(this))
                     }
                 })

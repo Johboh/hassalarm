@@ -25,6 +25,7 @@ object NetworkMonitor {
             Log.d(LOG_TAG, "Network became available. Triggering update.")
             val context = appContext ?: return
             CoroutineScope(Dispatchers.IO).launch {
+                WakeupLog.log(context, WakeupLog.SOURCE_NETWORK)
                 AlarmUpdater.performUpdate(context)
             }
         }
