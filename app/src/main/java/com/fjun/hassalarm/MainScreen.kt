@@ -1,7 +1,10 @@
 package com.fjun.hassalarm
 
+import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -39,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 
@@ -50,6 +54,12 @@ fun MainScreen(viewModel: MainViewModel = viewModel(), onMenuClick: (Int) -> Uni
     val lastSuccessfulPublishAt by viewModel.lastSuccessfulPublishAt.collectAsState()
     val nextAlarm by viewModel.nextAlarm.collectAsState()
     val isIgnoringBatteryOptimizations by viewModel.isIgnoringBatteryOptimizations.collectAsState()
+    val unusedAppRestrictionsEnabled by viewModel.unusedAppRestrictionsEnabled.collectAsState()
+    // The unused app restrictions settings screen must be started for result.
+    val unusedAppRestrictionsLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            viewModel.updateView()
+        }
     var showMenu by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -118,50 +128,80 @@ fun MainScreen(viewModel: MainViewModel = viewModel(), onMenuClick: (Int) -> Uni
                 }) {
                     Text(text = stringResource(id = R.string.edit_connection))
                 }
-                if (!isIgnoringBatteryOptimizations) {
+                if (unusedAppRestrictionsEnabled) {
                     Spacer(modifier = Modifier.height(16.dp))
-                    Card(
-                        backgroundColor = MaterialTheme.colors.error.copy(alpha = 0.1f),
-                        elevation = 0.dp,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(12.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = stringResource(R.string.resticted_battery_title),
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colors.error,
-                                fontSize = 14.sp
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = stringResource(R.string.resticted_battery_body),
-                                fontSize = 12.sp,
-                                textAlign = TextAlign.Center
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Button(onClick = {
-                                try {
-                                    val intent =
-                                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                                            data = "package:${context.packageName}".toUri()
-                                        }
-                                    context.startActivity(intent)
-                                } catch (e: Exception) {
-                                    val intent = Intent(Settings.ACTION_SETTINGS)
-                                    context.startActivity(intent)
-                                }
-                            }) {
-                                Text(text = stringResource(R.string.resticted_battery_button))
+                    WarningCard(
+                        title = stringResource(R.string.unused_app_restrictions_title),
+                        body = stringResource(R.string.unused_app_restrictions_body),
+                        button = stringResource(R.string.unused_app_restrictions_button),
+                        onClick = {
+                            try {
+                                unusedAppRestrictionsLauncher.launch(
+                                    IntentCompat.createManageUnusedAppRestrictionsIntent(
+                                        context,
+                                        context.packageName
+                                    )
+                                )
+                            } catch (e: Exception) {
+                                openAppDetailsSettings(context)
                             }
                         }
-                    }
+                    )
+                }
+                if (!isIgnoringBatteryOptimizations) {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    WarningCard(
+                        title = stringResource(R.string.resticted_battery_title),
+                        body = stringResource(R.string.resticted_battery_body),
+                        button = stringResource(R.string.resticted_battery_button),
+                        onClick = { openAppDetailsSettings(context) }
+                    )
                 }
             }
         }
     )
+}
+
+@Composable
+private fun WarningCard(title: String, body: String, button: String, onClick: () -> Unit) {
+    Card(
+        backgroundColor = MaterialTheme.colors.error.copy(alpha = 0.1f),
+        elevation = 0.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = title,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colors.error,
+                fontSize = 14.sp
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = body,
+                fontSize = 12.sp,
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(onClick = onClick) {
+                Text(text = button)
+            }
+        }
+    }
+}
+
+private fun openAppDetailsSettings(context: Context) {
+    try {
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = "package:${context.packageName}".toUri()
+        }
+        context.startActivity(intent)
+    } catch (e: Exception) {
+        context.startActivity(Intent(Settings.ACTION_SETTINGS))
+    }
 }
 
 @Preview(showBackground = true)

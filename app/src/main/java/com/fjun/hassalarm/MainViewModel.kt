@@ -5,6 +5,10 @@ import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.PowerManager
+import android.util.Log
+import androidx.core.content.ContextCompat
+import androidx.core.content.PackageManagerCompat
+import androidx.core.content.UnusedAppRestrictionsConstants
 import androidx.lifecycle.AndroidViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +38,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _isIgnoringBatteryOptimizations = MutableStateFlow(true)
     val isIgnoringBatteryOptimizations: StateFlow<Boolean> = _isIgnoringBatteryOptimizations.asStateFlow()
 
+    private val _unusedAppRestrictionsEnabled = MutableStateFlow(false)
+    val unusedAppRestrictionsEnabled: StateFlow<Boolean> = _unusedAppRestrictionsEnabled.asStateFlow()
+
     init {
         updateView()
     }
@@ -41,6 +48,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun updateView() {
         val powerManager = getApplication<Application>().getSystemService(Context.POWER_SERVICE) as? PowerManager
         _isIgnoringBatteryOptimizations.value = powerManager?.isIgnoringBatteryOptimizations(getApplication<Application>().packageName) ?: true
+        updateUnusedAppRestrictions()
 
         val wasSuccessful = sharedPreferences.getBoolean(LAST_PUBLISH_WAS_SUCCESSFUL, false)
         val lastAttempt = sharedPreferences.getLong(LAST_PUBLISH_ATTEMPT, 0)
@@ -71,6 +79,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         _nextAlarm.value = getNextAlarmString()
+    }
+
+    /**
+     * Check if Android may hibernate this app when it has not been opened for a few months
+     * ("Pause app activity if unused"). A hibernated app is force stopped: it gets no
+     * NEXT_ALARM_CLOCK_CHANGED broadcasts and its jobs are cancelled until the user opens it.
+     */
+    private fun updateUnusedAppRestrictions() {
+        val application = getApplication<Application>()
+        val future = PackageManagerCompat.getUnusedAppRestrictionsStatus(application)
+        future.addListener({
+            val status = try {
+                future.get()
+            } catch (e: Exception) {
+                Log.e(LOG_TAG, "Failed to get unused app restrictions status: ${e.message}")
+                UnusedAppRestrictionsConstants.ERROR
+            }
+            _unusedAppRestrictionsEnabled.value = when (status) {
+                UnusedAppRestrictionsConstants.API_30_BACKPORT,
+                UnusedAppRestrictionsConstants.API_30,
+                UnusedAppRestrictionsConstants.API_31 -> true
+                else -> false
+            }
+        }, ContextCompat.getMainExecutor(application))
     }
 
     private fun getLastPublishAtString(res: Int, time: Long): String {

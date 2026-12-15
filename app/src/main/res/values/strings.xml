@@ -67,4 +67,7 @@
     <string name="resticted_battery_body">Android may block network access during the night (Doze mode). In App settings, set Battery usage to \"Unrestricted\" to allow reliable updates.</string>
     <string name="resticted_battery_title">Battery optimization active</string>
     <string name="resticted_battery_button">Open settings</string>
+    <string name="unused_app_restrictions_title">App will be paused if unused</string>
+    <string name="unused_app_restrictions_body">Android pauses apps that have not been opened for a few months. A paused app stops publishing alarms to Home Assistant until you open it again. Turn off \"Pause app activity if unused\" to keep updates working.</string>
+    <string name="unused_app_restrictions_button">Open settings</string>
 </resources>

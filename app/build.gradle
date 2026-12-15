@@ -41,6 +41,8 @@ android {
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation 'androidx.core:core-ktx:1.9.0'
+    // ListenableFuture, returned by PackageManagerCompat.getUnusedAppRestrictionsStatus().
+    implementation 'com.google.guava:listenablefuture:1.0'
     implementation 'androidx.appcompat:appcompat:1.7.1'
     implementation 'com.google.android.material:material:1.13.0'
     implementation 'com.squareup.retrofit2:retrofit:2.9.0'
