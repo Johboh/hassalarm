@@ -52,6 +52,10 @@ object UnsafeOkHttpClient {
             builder.connectTimeout(15, TimeUnit.SECONDS)
             builder.readTimeout(15, TimeUnit.SECONDS)
             builder.writeTimeout(15, TimeUnit.SECONDS)
+            // Upper bound for the whole call, including DNS and connecting to multiple
+            // addresses. Updates run inside a broadcast receiver (goAsync), which the system
+            // kills after about a minute; the result must be recorded before that.
+            builder.callTimeout(30, TimeUnit.SECONDS)
             builder.build()
         } catch (e: Exception) {
             throw RuntimeException(e)
