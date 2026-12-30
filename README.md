@@ -1,3 +1,6 @@
+# Deprecated
+This app has been replaced by https://github.com/Johboh/alarm-clock which contains the same feature set and functionality, with the addition of also support adding own alarms. This app is no longer maintain as development has moved to the new app.
+
 # hassalarm
 Android app for integration with Hass.io / Home Assistant as an `input_datetime` for the next scheduled alarm on the device.
 
